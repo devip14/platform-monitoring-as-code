@@ -1,6 +1,6 @@
 {
   "name": "Databricks Platform Health",
-  "description": "Mirrors the New Relic dashboard built for Databricks observability at Capital One — job failures, cluster utilization, top failing users, and critical incidents.",
+  "description": "New Relic dashboard for Databricks platform observability — job failures, cluster utilization, top failing users, and critical incidents.",
   "permissions": "PUBLIC_READ_WRITE",
   "pages": [
     {
