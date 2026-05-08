@@ -1,0 +1,68 @@
+name: Validate Monitoring Configs
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-json:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate all JSON dashboard files
+        run: |
+          find . -name "*.json" | while read f; do
+            echo "Validating: $f"
+            python3 -m json.tool "$f" > /dev/null && echo "  OK: $f" || exit 1
+          done
+
+      - name: Validate Terraform alarm configs
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.7.x"
+
+      - run: |
+          cd cloudwatch/alarms
+          terraform init -backend=false
+          terraform validate
+
+  localstack-deploy-test:
+    runs-on: ubuntu-latest
+    services:
+      localstack:
+        image: localstack/localstack:3.4
+        ports:
+          - 4566:4566
+        env:
+          SERVICES: cloudwatch
+        options: >-
+          --health-cmd "curl -f http://localhost:4566/_localstack/health"
+          --health-interval 10s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install boto3
+
+      - name: Deploy EMR dashboard to LocalStack
+        env:
+          AWS_ACCESS_KEY_ID: test
+          AWS_SECRET_ACCESS_KEY: test
+          AWS_DEFAULT_REGION: us-east-1
+        run: |
+          python scripts/deploy_cloudwatch_dashboard.py \
+            --dashboard-file cloudwatch/dashboards/emr-platform.json \
+            --name emr-platform-test \
+            --endpoint-url http://localhost:4566
+
+          python scripts/deploy_cloudwatch_dashboard.py \
+            --list \
+            --endpoint-url http://localhost:4566

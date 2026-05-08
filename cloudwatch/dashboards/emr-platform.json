@@ -1,0 +1,108 @@
+{
+  "widgets": [
+    {
+      "type": "text",
+      "x": 0, "y": 0, "width": 24, "height": 1,
+      "properties": {
+        "markdown": "# EMR Data Platform — Operations Dashboard"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0, "y": 1, "width": 6, "height": 3,
+      "properties": {
+        "title": "Running Clusters",
+        "view": "singleValue",
+        "period": 300,
+        "stat": "Maximum",
+        "metrics": [
+          ["AWS/ElasticMapReduce", "CoreNodesPending", {"label": "Core Nodes Pending"}]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 6, "y": 1, "width": 6, "height": 3,
+      "properties": {
+        "title": "Unhealthy Nodes",
+        "view": "singleValue",
+        "period": 60,
+        "stat": "Maximum",
+        "metrics": [
+          ["AWS/ElasticMapReduce", "MRUnhealthyNodes", {"color": "#d62728", "label": "Unhealthy Nodes"}]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12, "y": 1, "width": 6, "height": 3,
+      "properties": {
+        "title": "Apps Completed (1h)",
+        "view": "singleValue",
+        "period": 3600,
+        "stat": "Sum",
+        "metrics": [
+          ["AWS/ElasticMapReduce", "AppsCompleted", {"label": "Completed"}]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 18, "y": 1, "width": 6, "height": 3,
+      "properties": {
+        "title": "Apps Failed (1h)",
+        "view": "singleValue",
+        "period": 3600,
+        "stat": "Sum",
+        "metrics": [
+          ["AWS/ElasticMapReduce", "AppsFailed", {"color": "#d62728", "label": "Failed"}]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0, "y": 4, "width": 12, "height": 6,
+      "properties": {
+        "title": "YARN Memory — Available vs Allocated",
+        "view": "timeSeries",
+        "period": 300,
+        "stat": "Average",
+        "metrics": [
+          ["AWS/ElasticMapReduce", "YARNMemoryAvailablePercentage", {"label": "Memory Available %"}],
+          ["AWS/ElasticMapReduce", "MemoryTotalMB",                  {"label": "Total Memory MB", "yAxis": "right"}]
+        ],
+        "yAxis": {
+          "left":  {"label": "Available %", "min": 0, "max": 100},
+          "right": {"label": "Total MB"}
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12, "y": 4, "width": 12, "height": 6,
+      "properties": {
+        "title": "CPU Utilization — Master & Core Nodes",
+        "view": "timeSeries",
+        "period": 300,
+        "stat": "Average",
+        "metrics": [
+          ["AWS/EC2", "CPUUtilization", {"label": "Avg CPU %"}]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0, "y": 10, "width": 24, "height": 6,
+      "properties": {
+        "title": "S3 Bytes Read/Written by EMR",
+        "view": "timeSeries",
+        "period": 300,
+        "stat": "Sum",
+        "metrics": [
+          ["AWS/ElasticMapReduce", "S3BytesRead",    {"label": "S3 Bytes Read",    "color": "#1f77b4"}],
+          ["AWS/ElasticMapReduce", "S3BytesWritten", {"label": "S3 Bytes Written", "color": "#ff7f0e"}]
+        ]
+      }
+    }
+  ]
+}

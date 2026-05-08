@@ -1,0 +1,126 @@
+{
+  "name": "Databricks Platform Health",
+  "description": "Mirrors the New Relic dashboard built for Databricks observability at Capital One — job failures, cluster utilization, top failing users, and critical incidents.",
+  "permissions": "PUBLIC_READ_WRITE",
+  "pages": [
+    {
+      "name": "Overview",
+      "description": "Platform health summary",
+      "widgets": [
+        {
+          "title": "Failed Jobs (Last 24h)",
+          "layout": { "column": 1, "row": 1, "width": 3, "height": 3 },
+          "visualization": { "id": "viz.billboard" },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 0,
+                "query": "SELECT count(*) FROM DatabricksJobRun WHERE result_state = 'FAILED' SINCE 24 HOURS AGO"
+              }
+            ],
+            "thresholds": [
+              { "alertSeverity": "WARNING",  "value": 5  },
+              { "alertSeverity": "CRITICAL", "value": 10 }
+            ]
+          }
+        },
+        {
+          "title": "Active Clusters",
+          "layout": { "column": 4, "row": 1, "width": 3, "height": 3 },
+          "visualization": { "id": "viz.billboard" },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 0,
+                "query": "SELECT uniqueCount(cluster_id) FROM DatabricksCluster WHERE state IN ('RUNNING', 'RESIZING') SINCE 5 MINUTES AGO"
+              }
+            ]
+          }
+        },
+        {
+          "title": "Cluster State Distribution",
+          "layout": { "column": 7, "row": 1, "width": 6, "height": 3 },
+          "visualization": { "id": "viz.pie" },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 0,
+                "query": "SELECT count(*) FROM DatabricksCluster FACET state SINCE 1 HOUR AGO"
+              }
+            ]
+          }
+        },
+        {
+          "title": "Job Runtime Trend (minutes)",
+          "layout": { "column": 1, "row": 4, "width": 8, "height": 4 },
+          "visualization": { "id": "viz.line" },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 0,
+                "query": "SELECT average(duration_ms) / 60000 AS 'Avg Duration (min)' FROM DatabricksJobRun TIMESERIES 30 MINUTES SINCE 24 HOURS AGO"
+              }
+            ]
+          }
+        },
+        {
+          "title": "Top 10 Failing Jobs",
+          "layout": { "column": 1, "row": 8, "width": 6, "height": 4 },
+          "visualization": { "id": "viz.table" },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 0,
+                "query": "SELECT count(*) AS 'Failures' FROM DatabricksJobRun WHERE result_state = 'FAILED' FACET run_name SINCE 24 HOURS AGO LIMIT 10"
+              }
+            ]
+          }
+        },
+        {
+          "title": "Top Failing Users / Service Principals",
+          "layout": { "column": 7, "row": 8, "width": 6, "height": 4 },
+          "visualization": { "id": "viz.table" },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 0,
+                "query": "SELECT count(*) AS 'Failures' FROM DatabricksJobRun WHERE result_state = 'FAILED' FACET creator_user_name SINCE 24 HOURS AGO LIMIT 10"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cluster Utilization",
+      "widgets": [
+        {
+          "title": "Cluster Node Count Over Time",
+          "layout": { "column": 1, "row": 1, "width": 12, "height": 4 },
+          "visualization": { "id": "viz.area" },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 0,
+                "query": "SELECT average(num_workers) FROM DatabricksCluster FACET cluster_name TIMESERIES 1 HOUR SINCE 7 DAYS AGO LIMIT 10"
+              }
+            ]
+          }
+        },
+        {
+          "title": "Idle Clusters (Running, No Jobs)",
+          "layout": { "column": 1, "row": 5, "width": 12, "height": 4 },
+          "visualization": { "id": "viz.table" },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 0,
+                "query": "SELECT latest(cluster_name), latest(creator_user_name), latest(node_type_id) FROM DatabricksCluster WHERE state = 'RUNNING' AND cluster_id NOT IN (SELECT uniques(cluster_id) FROM DatabricksJobRun WHERE state = 'RUNNING' SINCE 4 HOURS AGO) SINCE 4 HOURS AGO FACET cluster_id"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
